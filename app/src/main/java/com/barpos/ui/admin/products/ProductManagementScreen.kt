@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.barpos.BarApplication
+import com.barpos.ui.theme.fknfTopBarColors
 import com.barpos.data.database.entity.Category
 import com.barpos.data.database.entity.Product
 
@@ -47,11 +48,7 @@ fun ProductManagementScreen(
                         Icon(Icons.Default.ArrowBack, contentDescription = "Tilbage")
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
+                colors = fknfTopBarColors()
             )
         },
         floatingActionButton = {
@@ -278,8 +275,9 @@ private fun AddProductDialog(
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = priceText,
-                    onValueChange = { priceText = it },
-                    label = { Text("Pris (kr) *") },
+                    // Whole kroner only: no decimals in prices, balances or the MobilePay amount.
+                    onValueChange = { priceText = it.filter(Char::isDigit).take(5) },
+                    label = { Text("Pris i hele kroner *") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -326,10 +324,10 @@ private fun AddProductDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val price = priceText.toDoubleOrNull() ?: return@Button
+                    val price = priceText.toIntOrNull()?.toDouble() ?: return@Button
                     onAdd(name, price, selectedCategoryId)
                 },
-                enabled = name.isNotBlank() && priceText.toDoubleOrNull() != null && (priceText.toDoubleOrNull() ?: 0.0) > 0
+                enabled = name.isNotBlank() && (priceText.toIntOrNull() ?: 0) > 0
             ) {
                 Text("Tilføj")
             }
@@ -401,8 +399,9 @@ private fun EditProductDialog(
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = priceText,
-                    onValueChange = { priceText = it },
-                    label = { Text("Pris (kr)") },
+                    // Whole kroner only: no decimals in prices, balances or the MobilePay amount.
+                    onValueChange = { priceText = it.filter(Char::isDigit).take(5) },
+                    label = { Text("Pris i hele kroner") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -449,10 +448,10 @@ private fun EditProductDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val price = priceText.toDoubleOrNull() ?: return@Button
+                    val price = priceText.toIntOrNull()?.toDouble() ?: return@Button
                     onSave(product.copy(name = name.trim(), price = price, categoryId = selectedCategoryId))
                 },
-                enabled = name.isNotBlank() && priceText.toDoubleOrNull() != null
+                enabled = name.isNotBlank() && (priceText.toIntOrNull() ?: 0) > 0
             ) {
                 Text("Gem")
             }

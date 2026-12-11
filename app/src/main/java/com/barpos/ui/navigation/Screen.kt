@@ -1,6 +1,7 @@
 package com.barpos.ui.navigation
 
 sealed class Screen(val route: String) {
+    data object Setup : Screen("setup")
     data object POS : Screen("pos")
     data object History : Screen("history")
     data object QRPayment : Screen("qr_payment/{memberId}") {

@@ -24,6 +24,9 @@ interface MemberDao {
     @Query("UPDATE members SET balance = balance - :amount WHERE id = :memberId")
     suspend fun subtractBalance(memberId: Long, amount: Double)
 
+    @Query("UPDATE members SET balance = balance + :amount WHERE id = :memberId")
+    suspend fun addBalance(memberId: Long, amount: Double)
+
     @Query("UPDATE members SET balance = 0 WHERE id = :memberId")
     suspend fun resetBalance(memberId: Long)
 

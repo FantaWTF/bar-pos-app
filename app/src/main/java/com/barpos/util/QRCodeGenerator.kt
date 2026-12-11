@@ -6,6 +6,9 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import java.net.URLEncoder
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import kotlin.math.roundToLong
 
 object QRCodeGenerator {
 
@@ -15,10 +18,25 @@ object QRCodeGenerator {
         comment: String,
         size: Int = 512
     ): Bitmap? {
+        return generateQRBitmap(mobilePayLink(phoneNumber, amount, comment), size)
+    }
+
+    /** The message in MobilePay: bar, member and date, e.g. "FKNF Bar - Anna Sørensen - 12.12.2026". */
+    fun paymentComment(barName: String, memberName: String, date: LocalDate = LocalDate.now()): String =
+        listOf(barName.trim(), memberName.trim(), date.format(DATE))
+            .filter { it.isNotEmpty() }
+            .joinToString(" - ")
+
+    private val DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+
+    /** The MobilePay link in the QR code: number, amount and a comment. */
+    fun mobilePayLink(phoneNumber: String, amount: Double, comment: String): String {
         val encodedComment = URLEncoder.encode(comment, "UTF-8")
-        val amountFormatted = "%.2f".format(amount)
-        val deepLink = "mobilepay://send?phone=$phoneNumber&amount=$amountFormatted&comment=$encodedComment"
-        return generateQRBitmap(deepLink, size)
+        // Whole kroner, so no decimal comma from a Danish tablet can end up in the link.
+        val amountFormatted = amount.roundToLong().toString()
+        // Digits only: a number saved as "12 34 56 78" must not put spaces in the link.
+        val phone = phoneNumber.filter { it.isDigit() }
+        return "mobilepay://send?phone=$phone&amount=$amountFormatted&comment=$encodedComment"
     }
 
     private fun generateQRBitmap(content: String, size: Int): Bitmap? {

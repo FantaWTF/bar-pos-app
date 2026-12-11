@@ -8,3 +8,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+build/
+# Generated: animation frames for the snow GIF and the built pc previews (rebuild with byg.py)
+docs/screenshots/sne-frames/
+docs/prototype/*-forhaandsvisning.html
+docs/prototype/MobilePay-test.html

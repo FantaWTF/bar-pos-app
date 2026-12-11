@@ -11,8 +11,6 @@ class SettingsRepository(private val settingsDao: SettingsDao) {
     suspend fun updateSettings(settings: AdminSettings) = settingsDao.upsert(settings)
 
     suspend fun initializeDefaults() {
-        if (settingsDao.getSettingsSync() == null) {
-            settingsDao.upsert(AdminSettings())
-        }
+        settingsDao.insertIfMissing(AdminSettings())
     }
 }

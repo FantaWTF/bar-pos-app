@@ -38,7 +38,7 @@ class SettingsViewModel(
     fun updateMobilePayNumber(number: String) {
         val current = settings.value ?: return
         viewModelScope.launch {
-            settingsRepository.updateSettings(current.copy(mobilepayNumber = number))
+            settingsRepository.updateSettings(current.copy(mobilepayNumber = number.filter(Char::isDigit)))
         }
     }
 
