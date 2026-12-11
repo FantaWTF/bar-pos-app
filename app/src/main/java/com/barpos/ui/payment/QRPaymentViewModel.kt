@@ -51,8 +51,8 @@ class QRPaymentViewModel(
                 _qrBitmap.value = QRCodeGenerator.generateMobilePayQR(
                     phoneNumber = s.mobilepayNumber,
                     amount = amount,
-                    comment = s.barName,
-                    size = 512
+                    comment = QRCodeGenerator.paymentComment(s.barName, m.name),
+                    size = 760
                 )
             }
         }

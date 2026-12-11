@@ -1,6 +1,7 @@
 package com.barpos.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -16,16 +17,31 @@ import com.barpos.ui.admin.stats.StatsScreen
 import com.barpos.ui.history.HistoryScreen
 import com.barpos.ui.payment.QRPaymentScreen
 import com.barpos.ui.pos.POSScreen
+import com.barpos.ui.setup.SetupScreen
 
 @Composable
 fun NavGraph(
     navController: NavHostController,
     application: BarApplication
 ) {
+    // A fresh tablet starts in the setup guide; after that, straight to the bar.
+    val start = remember { if (application.uiPrefs.setupDone) Screen.POS.route else Screen.Setup.route }
     NavHost(
         navController = navController,
-        startDestination = Screen.POS.route
+        startDestination = start
     ) {
+        composable(Screen.Setup.route) {
+            SetupScreen(
+                application = application,
+                onFinished = { openAdmin ->
+                    navController.navigate(Screen.POS.route) {
+                        popUpTo(Screen.Setup.route) { inclusive = true }
+                    }
+                    if (openAdmin) navController.navigate(Screen.AdminPanel.route)
+                }
+            )
+        }
+
         composable(Screen.POS.route) {
             POSScreen(
                 application = application,

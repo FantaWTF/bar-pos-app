@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bar POS – forhåndsvisning</title>
+<!--
+  Clickable preview of the Bar POS Android app (docs/prototype). Same layout in dp as the
+  Galaxy Tab A9+ (1280 x 800 dp), scaled to fit the window. Demo data only; nothing is sent
+  anywhere. Built into one file by byg.py.
+-->
+<style>
+/*FONTS*/
+:root{
+  --n0:#0A0E19;--n1:#111727;--n2:#172036;--n3:#1E2944;--n4:#283453;--card:#232E4B;
+  --ol:#3A4668;--olv:#29324D;--hi:#F3F5FB;--mu:#A3ACC6;
+  --sky:#6CC7FF;--gold:#FFC857;--mint:#3EE0A1;--rose:#FF6B81;
+  --cr:#C60751;--crb:#F0407A;--crd:#8E0539;--pc:#4A0D26;
+  --grad:linear-gradient(135deg,#FF2A72,#C60751 55%,#8E0539);
+  --glow:linear-gradient(180deg,#161E35,#0A0E19);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center center;
+  background:var(--n0);color:var(--hi);font-family:Poppins,system-ui,sans-serif;overflow:hidden;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#screen{position:absolute;inset:0}
+#snow{position:absolute;inset:0;width:1280px;height:800px;pointer-events:none;z-index:50}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input{font:inherit;color:var(--hi)}
+.row{display:flex;align-items:center}.col{display:flex;flex-direction:column}.f1{flex:1;min-width:0}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dl{font-size:56px;line-height:64px;font-weight:800;letter-spacing:-1px}
+.dm{font-size:44px;line-height:52px;font-weight:800;letter-spacing:-.5px}
+.ds{font-size:36px;line-height:44px;font-weight:700}
+.hl{font-size:30px;line-height:38px;font-weight:700}.hm{font-size:26px;line-height:34px;font-weight:700}
+.hs{font-size:22px;line-height:30px;font-weight:700}
+.tl{font-size:20px;line-height:28px;font-weight:600}.tm{font-size:17px;line-height:24px;font-weight:600}
+.ts{font-size:15px;line-height:22px;font-weight:600}
+.bl{font-size:17px;line-height:26px}.bm{font-size:15px;line-height:22px}.bs{font-size:13px;line-height:18px}
+.ll{font-size:16px;line-height:22px;font-weight:600}.lm{font-size:14px;line-height:20px;font-weight:500}
+.lsm{font-size:12px;line-height:16px;font-weight:500;letter-spacing:.4px}
+.mu{color:var(--mu)}.b7{font-weight:700}.b8{font-weight:800}
+.press{transition:transform .14s cubic-bezier(.3,1.6,.5,1)}.press:active{transform:scale(.95)}
+.glow{background:var(--glow)}
+.panel{background:var(--n1);border:1px solid var(--olv);border-radius:26px}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:24px;padding:0 9px;border-radius:12px;background:var(--n3);color:var(--mu);font-size:12px;font-weight:600}
+.big{height:66px;border-radius:20px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;width:100%}
+.big[disabled]{background:var(--n3);color:var(--mu);cursor:default}
+.outl{height:58px;border-radius:18px;border:1px solid var(--ol);display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600}
+.txtbtn{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:20px;color:var(--mu);font-size:16px;font-weight:600}
+.txtbtn:hover{background:rgba(255,255,255,.05)}
+.empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px}
+.empty .ring{width:72px;height:72px;border-radius:50%;background:var(--n3);display:flex;align-items:center;justify-content:center;color:var(--mu);margin-bottom:14px}
+.scroll{overflow-y:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.hscroll{overflow-x:auto;scrollbar-width:none}.hscroll::-webkit-scrollbar{display:none}
+/* top bar */
+.topbar{height:76px;padding:0 20px;display:flex;align-items:center}
+.topbtn{height:48px;border-radius:24px;background:var(--n2);border:1px solid var(--olv);padding:0 18px;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600}
+/* members */
+.search{height:52px;border-radius:16px;background:var(--n2);padding:0 14px;display:flex;align-items:center;gap:10px}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:17px;line-height:26px;caret-color:var(--crb)}
+.search input::placeholder{color:var(--mu)}
+.mrow{height:64px;border-radius:16px;padding:0 10px;display:flex;align-items:center;gap:12px;cursor:pointer;border:1.5px solid transparent;width:100%;text-align:left}
+.mrow:hover{background:rgba(255,255,255,.03)}
+.mrow.sel{background:var(--pc);border-color:var(--crb)}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+/* chips */
+.chip{height:50px;border-radius:25px;padding:0 16px;display:flex;align-items:center;gap:8px;background:var(--n1);border:1px solid var(--olv);font-size:16px;font-weight:600;flex:none}
+.chip.sel{background:var(--grad);border-color:transparent;color:#fff}
+/* products */
+.grid{display:grid;gap:12px;align-content:start;padding-bottom:8px}
+.tile{position:relative;height:128px;border-radius:22px;padding:14px;display:flex;flex-direction:column;text-align:left;border:1px solid var(--olv);background-color:var(--n2)}
+.tile.lg{height:168px;padding:18px}
+.tile .ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.tile.lg .ic{width:52px;height:52px}
+.badge{position:absolute;border-radius:50%;background:var(--grad);color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ctile{position:relative;height:92px;border-radius:18px;padding:10px 8px 10px 13px;display:flex;flex-direction:column;text-align:left;border:1px solid var(--olv);background:var(--n2);overflow:hidden}
+.ctile .bar{position:absolute;left:0;top:0;bottom:0;width:5px}
+.prow{height:66px;border-radius:18px;padding:0 12px;display:flex;align-items:center;gap:12px;border:1px solid var(--olv);background:var(--n2);text-align:left}
+.ghead{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:6px 4px 2px}
+/* cart */
+.mcard{height:80px;border-radius:20px;display:flex;align-items:center}
+.cline{border-radius:16px;background:var(--n2);padding:8px 8px 8px 14px;display:flex;align-items:center}
+.step{width:44px;height:44px;border-radius:50%;background:var(--n3);display:flex;align-items:center;justify-content:center}
+.paybtn{height:56px;border-radius:18px;border:1.5px solid rgba(108,199,255,.6);color:var(--sky);display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600;width:100%}
+/* overlay */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;z-index:40;animation:fade .16s ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.rcard{width:480px;border-radius:32px;background:var(--n2);border:1px solid var(--ol);padding:32px 32px 22px;text-align:center;position:relative;overflow:hidden}
+.pop{animation:pop .5s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+.prog{position:absolute;left:0;bottom:0;height:4px;background:var(--mint);width:100%}
+.prog.run{animation:shrink 6s linear forwards}
+@keyframes shrink{from{width:100%}to{width:0}}
+/* keypad */
+.key{border-radius:50%;background:var(--n3);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:600}
+.key:hover{filter:brightness(1.12)}
+.key.ok{background:var(--crb);color:#fff}.key.ok[disabled]{background:var(--n3);color:var(--mu);cursor:default;filter:none}
+.dot{border-radius:50%;border:2px solid var(--ol)}
+.dot.on{background:var(--crb);border-color:var(--crb)}.dot.done{background:var(--mint);border-color:var(--mint)}
+.shake{animation:shake .38s}
+@keyframes shake{14%{transform:translateX(-18px)}29%{transform:translateX(16px)}45%{transform:translateX(-12px)}61%{transform:translateX(8px)}76%{transform:translateX(-4px)}100%{transform:none}}
+/* app bars, cards */
+.appbar{height:64px;background:var(--n1);display:flex;align-items:center;padding:0 12px;gap:8px}
+.appbar .back{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.appbar .back:hover{background:rgba(255,255,255,.05)}
+.card{background:var(--card);border-radius:12px;padding:20px}
+.field{height:56px;border-radius:4px;border:1px solid var(--ol);background:transparent;padding:0 16px;font-size:16px;outline:0;width:100%}
+.field:focus{border:2px solid var(--crb);padding:0 15px}
+.btn{height:40px;border-radius:20px;background:var(--crb);color:#fff;padding:0 24px;font-size:16px;font-weight:600}
+.btn[disabled]{background:rgba(243,245,251,.12);color:rgba(243,245,251,.38);cursor:default}
+.switch{width:52px;height:32px;border-radius:16px;border:2px solid var(--ol);background:var(--n4);position:relative;flex:none;transition:background .15s}
+.switch::after{content:"";position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .15s}
+.switch.on{background:var(--crb);border-color:var(--crb)}.switch.on::after{left:22px;top:2px;width:24px;height:24px;background:#fff}
+/* logo picker */
+.ltile{position:relative;border-radius:30%;display:flex;align-items:center;justify-content:center;border:3px solid transparent}
+.ltile.sel{border-color:var(--crb)}
+.ltile .chk{position:absolute;right:-8px;top:-8px;width:24px;height:24px;border-radius:50%;background:var(--crb);display:flex;align-items:center;justify-content:center}
+.upl{border-radius:30%;border:2px solid var(--ol);display:flex;align-items:center;justify-content:center;color:var(--mu)}
+.lay{flex:1;border-radius:16px;background:var(--n3);border:1px solid var(--olv);padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.lay.sel{border:2px solid var(--crb);padding:9px 7px}
+/* setup */
+.srow{display:flex;align-items:center;gap:16px;padding:12px 14px;border-radius:18px;width:100%;text-align:left}
+.srow.cur{background:var(--n3)}
+.snum{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;flex:none}
+.sufield{border:1px solid var(--ol);padding:0 16px}.sufield:focus-within{border:2px solid var(--crb);padding:0 15px!important}
+.toast{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);background:var(--n4);border:1px solid var(--ol);border-radius:14px;padding:12px 20px;font-size:15px;z-index:60;animation:fade .2s}
+</style>
+</head>
+<body>
+<div id="stage"><div id="screen"></div><canvas id="snow" width="2560" height="1600"></canvas></div>
+<script>
+/*ICONS*/
+</script>
+<script>
+"use strict";
+// ------------------------------------------------------------------ helpers
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ic(name, size = 24, color = "currentColor") {
+  const paths = (window.ICONS[name] || []).map(p =>
+    `<path d="${p.d}" fill-rule="${p.r}"${p.a < 1 ? ` fill-opacity="${p.a}"` : ""}/>`).join("");
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="${color}" style="flex:none;display:block">${paths}</svg>`;
+}
+function rgba(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`;
+}
+const NF0 = new Intl.NumberFormat("da-DK", {maximumFractionDigits: 0});
+const NF2 = new Intl.NumberFormat("da-DK", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function kr(v) {
+  const c = Math.round(v * 100);
+  return (c % 100 !== 0 ? NF2.format(c / 100) : NF0.format(c / 100)).replace("−", "-") + " kr";
+}
+const balColor = b => b < -0.004 ? "var(--rose)" : b > 0.004 ? "var(--mint)" : "var(--mu)";
+const balLabel = b => Math.abs(b) < 0.005 ? "Saldo 0 kr" : "Saldo " + kr(b);
+function initials(name) {
+  const p = name.trim().split(/\s+/).filter(Boolean);
+  if (!p.length) return "?";
+  return p.length === 1 ? p[0].slice(0, 2).toUpperCase() : (p[0][0] + p[p.length - 1][0]).toUpperCase();
+}
+const firstName = n => n.trim().split(/\s+/)[0] || "";
+const ACCENTS = ["#FFB547", "#4FD1E8", "#B48CFF", "#6EE7A8", "#FF6FA8", "#FFD75E", "#7AA7FF", "#FF9F5A"];
+function accentFor(key) {
+  if (!key) return ACCENTS[0];
+  let h = 7;
+  for (const ch of key.toLowerCase()) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0;
+  return ACCENTS[((h % ACCENTS.length) + ACCENTS.length) % ACCENTS.length];
+}
+function avatar(name, size, hl) {
+  const a = accentFor(name);
+  const style = hl ? `background:${rgba(a, .95)};color:#14101A` : `background:${rgba(a, .18)};border:1px solid ${rgba(a, .35)};color:${a}`;
+  return `<div class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .36)}px;${style}">${esc(initials(name))}</div>`;
+}
+// What kind of thing a product is (same keywords as the app).
+const KINDS = [
+  [["energi","energy","red bull","monster","cult"], "Filled.Bolt", "#6EE7A8"],
+  [["sodavand","soda","cola","fanta","sprite","faxe","squash","lemon","sport"], "Filled.LocalDrink", "#4FD1E8"],
+  [["øl","beer","fadøl","pils","ipa","ale","tuborg","carlsberg","classic","grøn","heineken","stout","porter"], "Filled.SportsBar", "#FFB547"],
+  [["vand","water","kildevand","danskvand"], "Filled.WaterDrop", "#7AA7FF"],
+  [["kaffe","coffee","te","the","kakao","varm","cappuccino","latte"], "Filled.LocalCafe", "#FF9F5A"],
+  [["vin","wine","bobler","cava","prosecco","rosé","champagne"], "Filled.WineBar", "#B48CFF"],
+  [["shot","shots","spiritus","gin","rom","vodka","whisky","drink","drinks","cocktail","fernet","jäger","jager","snaps","cider"], "Filled.Liquor", "#FF6FA8"],
+  [["is","ice","kongeis","magnum"], "Filled.Icecream", "#FF8FC8"],
+  [["mad","toast","pølse","burger","sandwich","pizza","fritter","pommes"], "Filled.LunchDining", "#FF9F5A"],
+  [["snack","snacks","chips","slik","nødder","peanuts","chokolade","kiks","mars","snickers","lakrids"], "Filled.Cookie", "#FFD75E"],
+];
+function matchKind(text) {
+  const lower = text.toLowerCase();
+  const words = new Set(lower.split(/[^\p{L}0-9]+/u).filter(Boolean));
+  for (const [keys, icon, color] of KINDS) for (const k of keys) {
+    const hit = k.length <= 3 || k.includes(" ") ? (k.includes(" ") ? lower.includes(k) : words.has(k)) : lower.includes(k);
+    if (hit) return {icon, color};
+  }
+  return null;
+}
+const kindOf = (p) => matchKind(p.name) || matchKind(catName(p.cat) || "") || {icon: "Filled.LocalBar", color: accentFor(catName(p.cat) || p.name)};
+
+// ------------------------------------------------------------------ logos
+const LOGOS = [
+  ["fknf","FKNF faldskærm",["#FF2A72","#C60751","#8E0539"],null],
+  ["chute_night","Faldskærm, nat",["#3B4C8C","#141B33"],null],
+  ["chute_sky","Faldskærm, himmel",["#4FB6FF","#1661C4"],null],
+  ["beer","Ølkrus",["#FFC24A","#D9780F"],"Filled.SportsBar"],
+  ["cocktail","Cocktail",["#B36BFF","#5B21B6"],"Filled.LocalBar"],
+  ["wine","Vin",["#E0475F","#6E0F25"],"Filled.WineBar"],
+  ["coffee","Kaffe",["#C08A5B","#5A3418"],"Filled.LocalCafe"],
+  ["bottle","Flaske",["#2DD4BF","#0F6B63"],"Filled.Liquor"],
+  ["paraglider","Paraglider",["#38BDF8","#0369A1"],"Filled.Paragliding"],
+  ["plane","Fly",["#60A5FA","#1E3A8A"],"Filled.Flight"],
+  ["rocket","Raket",["#FF8A4C","#C2410C"],"Filled.RocketLaunch"],
+  ["cloud","Sky",["#93C5FD","#2563EB"],"Filled.Cloud"],
+  ["star","Stjerne",["#FDE68A","#F59E0B"],"Filled.Star"],
+  ["bolt","Lyn",["#374151","#0B0F1A"],"Filled.Bolt","#FFC857"],
+  ["flame","Flamme",["#FF7A45","#D61F1F"],"Filled.LocalFireDepartment"],
+  ["party","Fest",["#F472B6","#A21CAF"],"Filled.Celebration"],
+  ["diamond","Diamant",["#67E8F9","#0E7490"],"Filled.Diamond"],
+  ["anchor","Anker",["#3B5B8C","#0F1F3D"],"Filled.Anchor"],
+  ["mountain","Bjerge",["#4ADE80","#166534"],"Filled.Landscape"],
+  ["moon","Nat",["#818CF8","#312E81"],"Filled.NightsStay"],
+];
+function logoMark(id, size, custom) {
+  if (id === "custom" && custom)
+    return `<img src="${custom}" alt="" style="width:${size}px;height:${size}px;border-radius:${size * .3}px;object-fit:cover;display:block;flex:none">`;
+  const L = LOGOS.find(l => l[0] === id) || LOGOS[0];
+  const inner = L[3] ? ic(L[3], Math.round(size * .56), L[4] || "#fff")
+    : `<svg viewBox="0 0 108 108" width="${size}" height="${size}" style="display:block">${window.CHUTE_SVG}</svg>`;
+  return `<div style="width:${size}px;height:${size}px;border-radius:${size * .3}px;background:linear-gradient(135deg,${L[2].join(",")});display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden">${inner}</div>`;
+}
+const brand = size => logoMark(S.logo, size, S.customLogo);
+const logoName = () => S.logo === "custom" && S.customLogo ? "Eget billede" : (LOGOS.find(l => l[0] === S.logo) || LOGOS[0])[1];
+
+// ------------------------------------------------------------------ data
+const LAYOUTS = [
+  ["tiles","Fliser","Ikon, navn og pris i fire kolonner. Standard."],
+  ["large","Store fliser","Tre kolonner med stor tekst. Lette at ramme."],
+  ["compact","Kompakt","Fem kolonner uden ikon. Flest varer på skærmen."],
+  ["list","Liste","Rækker med navn og pris i to kolonner."],
+  ["grouped","Grupperet","Fliser med en overskrift for hver kategori."],
+];
+function demoData() {
+  const cats = ["Øl","Sodavand","Kaffe & te","Snacks","Drinks"].map((name, i) => ({id: i + 1, name}));
+  const P = [["Tuborg Classic",20,1],["Carlsberg Pilsner",20,1],["Tuborg Grøn",20,1],["Fadøl 0,4 l",30,1],
+    ["Coca-Cola",15,2],["Faxe Kondi",15,2],["Danskvand",10,2],["Red Bull",25,2],["Kaffe",10,3],["Te",10,3],
+    ["Chips",15,4],["Mars",10,4],["Gin & tonic",45,5],["Shots",20,5]];
+  const M = [["Anna Sørensen",-45],["Bo Mikkelsen",0],["Camilla Holm",-120],["Frederik Lund",-20],["Ida Kristensen",0],
+    ["Kasper Nielsen",-265],["Line Bach",0],["Mads Thomsen",-60],["Mette Friis",0],["Nanna Vestergaard",-35],
+    ["Rasmus Dahl",0],["Sofie Kjær",-80],["Thomas Iversen",-15]];
+  return {
+    categories: cats,
+    products: P.map(([name, price, cat], i) => ({id: i + 1, name, price, cat})),
+    members: M.map(([name, balance], i) => ({id: i + 1, name, balance})),
+  };
+}
+const STORE = "fknf-bar-forhaandsvisning";
+const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })();
+const S = Object.assign({
+  setupDone: false, barName: "", clubName: "", phone: "", pin: "1234", logo: "fknf", customLogo: null,
+  layout: "tiles", snow: true, keepOn: true,
+}, saved, demoData(), {
+  screen: null, query: "", member: null, category: null, cart: [], receipt: null, history: [], histSel: null,
+  pinEntry: "", pinErr: null,
+  su: {step: 0, phone: "", mpLen: 5, pinDraft: "", pinFirst: null, pin: "", err: null},
+  mpLen: 5,
+});
+S.screen = S.setupDone ? "pos" : "setup";
+function save() {
+  const {setupDone, barName, clubName, phone, pin, logo, customLogo, layout, snow, keepOn} = S;
+  try { localStorage.setItem(STORE, JSON.stringify({setupDone, barName, clubName, phone, pin, logo, customLogo, layout, snow, keepOn})); } catch (e) {}
+}
+const catName = id => (S.categories.find(c => c.id === id) || {}).name;
+const memberById = id => S.members.find(m => m.id === id);
+function visibleProducts() {
+  const order = id => S.categories.findIndex(c => c.id === id);
+  const list = S.category == null ? S.products.slice() : S.products.filter(p => p.cat === S.category);
+  return list.sort((a, b) => (S.category == null ? order(a.cat) - order(b.cat) : 0) || a.name.localeCompare(b.name, "da"));
+}
+const sortedMembers = () => S.members.slice().sort((a, b) => a.name.localeCompare(b.name, "da"));
+const filteredMembers = () => { const q = S.query.trim().toLowerCase(); return sortedMembers().filter(m => !q || m.name.toLowerCase().includes(q)); };
+const qtyOf = id => (S.cart.find(l => l.id === id) || {}).qty || 0;
+const cartTotal = () => S.cart.reduce((s, l) => s + l.qty * S.products.find(p => p.id === l.id).price, 0);
+const cartCount = () => S.cart.reduce((s, l) => s + l.qty, 0);
+const fmtPhone = d => d.replace(/\D/g, "").match(/.{1,2}/g)?.join(" ") || "";
+// A bar is paid either to a 5-digit MobilePay number (default) or to an 8-digit phone number.
+const fmtMp = d => { d = d.replace(/\D/g, ""); return d.length === 8 ? "+45 " + fmtPhone(d) : d; };
+const mpLenOf = d => d.replace(/\D/g, "").length === 8 ? 8 : 5;
+function mpToggle(len, act) {
+  const pill = (n, label) => `<button class="press" onclick="${act}(${n})" style="height:44px;padding:0 20px;border-radius:22px;font-size:16px;font-weight:600;${len === n ? "background:var(--grad);color:#fff" : "color:var(--mu)"}">${label}</button>`;
+  return `<div class="row" style="display:inline-flex;gap:4px;padding:4px;border-radius:26px;background:var(--n2)">${pill(5, "5 cifre")}${pill(8, "8 cifre (telefon)")}</div>`;
+}
+
+// ------------------------------------------------------------------ shared pieces
+function bigButton(text, onclick, {icon = null, enabled = true, style = ""} = {}) {
+  return `<button class="big press" ${enabled ? `onclick="${onclick}"` : "disabled"} style="${style}">${icon && enabled ? ic(icon, 22, "#fff") : ""}<span class="ell">${esc(text)}</span></button>`;
+}
+function empty(icon, title, hint) {
+  return `<div class="empty"><div class="ring">${ic(icon, 34)}</div><div class="ts">${esc(title)}</div><div class="bs mu">${esc(hint)}</div></div>`;
+}
+function keypad(prefix, {size = 92, gap = 16, okEnabled = false} = {}) {
+  const k = (label, act, extra = "") => `<button class="key press ${extra}" style="width:${size}px;height:${size}px" onclick="${act}">${label}</button>`;
+  const rows = ["123", "456", "789"].map(r => `<div class="row" style="gap:${gap}px">${[...r].map(d => k(d, `${prefix}.digit('${d}')`)).join("")}</div>`).join("");
+  return `<div class="col" style="gap:${gap}px">${rows}<div class="row" style="gap:${gap}px">
+    ${k(ic("AutoMirrored.Backspace", Math.round(size * .33)), `${prefix}.back()`)}
+    ${k("0", `${prefix}.digit('0')`)}
+    <button class="key ok press" style="width:${size}px;height:${size}px" ${okEnabled ? `onclick="${prefix}.ok()"` : "disabled"}>${ic("Filled.Check", Math.round(size * .33))}</button>
+  </div></div>`;
+}
+function dots(n, filledCount, cls = "on", size = 20) {
+  let h = "";
+  for (let i = 0; i < n; i++) h += `<div class="dot ${i < filledCount ? cls : ""}" style="width:${size}px;height:${size}px"></div>`;
+  return h;
+}
+function switchHtml(on, act) { return `<button class="switch ${on ? "on" : ""}" onclick="${act}" aria-pressed="${on}"></button>`; }
+function toast(text) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = text;
+  $("stage").appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+function appbar(title, back) {
+  return `<div class="appbar"><button class="back" onclick="${back}">${ic("AutoMirrored.ArrowBack", 24)}</button><div class="tl" style="font-size:22px">${esc(title)}</div></div>`;
+}
+function logoPicker(cols, tile, gap) {
+  const slots = LOGOS.map(l => l[0]).concat(["_own"]);
+  let html = `<div style="display:grid;grid-template-columns:repeat(${cols},${tile + 10}px);gap:${gap}px">`;
+  for (const id of slots) {
+    if (id === "_own" && !S.customLogo) {
+      html += `<button class="press" style="width:${tile + 10}px;height:${tile + 10}px;padding:5px" onclick="A.upload()" title="Upload eget billede"><div class="upl" style="width:${tile}px;height:${tile}px">${ic("Outlined.AddPhotoAlternate", Math.round(tile * .42))}</div></button>`;
+      continue;
+    }
+    const real = id === "_own" ? "custom" : id;
+    const sel = S.logo === real;
+    html += `<button class="ltile press ${sel ? "sel" : ""}" style="width:${tile + 10}px;height:${tile + 10}px" onclick="A.setLogo('${real}')" title="${esc(real === "custom" ? "Eget billede" : LOGOS.find(l => l[0] === real)[1])}">${logoMark(real, tile, S.customLogo)}${sel ? `<span class="chk">${ic("Filled.Check", 16, "#fff")}</span>` : ""}</button>`;
+  }
+  html += `</div><div class="row" style="margin-top:10px;gap:20px"><span class="ts mu">Valgt: ${esc(logoName())}</span>
+    <button class="txtbtn" style="color:var(--crb)" onclick="A.upload()">${ic("Outlined.FileUpload", 20)}${S.customLogo ? "Skift eget billede" : "Upload eget billede"}</button></div>`;
+  return html;
+}
+function layoutSketch(id, color) {
+  const W = 76, H = 50, g = 3;
+  const grid = (c, r, top, h) => { let s = ""; const w = (W - g * (c - 1)) / c, hh = (h - g * (r - 1)) / r, rad = Math.min(w, hh) * .22;
+    for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) s += `<rect x="${x * (w + g)}" y="${top + y * (hh + g)}" width="${w}" height="${hh}" rx="${rad}"/>`; return s; };
+  let s;
+  if (id === "tiles") s = grid(4, 2, 0, H); else if (id === "large") s = grid(3, 2, 0, H);
+  else if (id === "compact") s = grid(5, 3, 0, H); else if (id === "list") s = grid(2, 5, 0, H);
+  else { const half = (H - g) / 2; s = `<rect x="0" y="0" width="${W * .4}" height="3" rx="1.5"/>` + grid(4, 1, 6, half - 6) + `<rect x="0" y="${half + g}" width="${W * .4}" height="3" rx="1.5"/>` + grid(4, 1, half + g + 6, half - 6); }
+  return `<svg width="${W}" height="${H}" fill="${color}">${s}</svg>`;
+}
+function layoutPicker() {
+  const cur = LAYOUTS.find(l => l[0] === S.layout) || LAYOUTS[0];
+  return `<div class="row" style="gap:10px">${LAYOUTS.map(([id, title]) => {
+    const sel = id === S.layout;
+    return `<button class="lay press ${sel ? "sel" : ""}" onclick="A.setLayout('${id}')"><div style="height:54px;display:flex;align-items:center">${layoutSketch(id, sel ? "#F0407A" : "rgba(163,172,198,.55)")}</div><div class="ll" style="color:${sel ? "var(--hi)" : "var(--mu)"}">${title}</div></button>`;
+  }).join("")}</div><div class="bs mu" style="margin-top:10px">${cur[2]}</div>`;
+}
+
+// ------------------------------------------------------------------ bar screen
+function clockHtml() {
+  const d = new Date();
+  const days = ["søndag","mandag","tirsdag","onsdag","torsdag","fredag","lørdag"];
+  const months = ["januar","februar","marts","april","maj","juni","juli","august","september","oktober","november","december"];
+  const date = days[d.getDay()] + " " + d.getDate() + ". " + months[d.getMonth()];
+  return `<div class="tl b7">${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}</div><div class="lsm mu">${date[0].toUpperCase() + date.slice(1)}</div>`;
+}
+function memberListHtml() {
+  if (!S.members.length) return empty("Filled.Groups", "Ingen medlemmer", "Opret dem under Admin");
+  const list = filteredMembers();
+  if (!list.length) return empty("Filled.PersonSearch", "Ingen fundet", "Prøv et andet navn");
+  return list.map(m => {
+    const sel = S.member === m.id;
+    return `<button class="mrow ${sel ? "sel" : ""}" onclick="A.selectMember(${m.id})">${avatar(m.name, 42, sel)}
+      <div class="f1"><div class="ts ell">${esc(m.name)}</div><div class="bs" style="color:${balColor(m.balance)}">${balLabel(m.balance)}</div></div>
+      ${sel ? ic("Filled.CheckCircle", 22, "var(--crb)") : ""}</button>`;
+  }).join(`<div style="height:4px"></div>`);
+}
+function productItem(p, layout) {
+  const k = kindOf(p), q = qtyOf(p.id), inCart = q > 0;
+  const border = inCart ? `border:2px solid ${k.color};` : "";
+  if (layout === "compact") {
+    return `<button class="ctile press" style="${border}" onclick="A.add(${p.id})"><span class="bar" style="background:${k.color}"></span>
+      <div class="clamp2" style="font-size:13px;line-height:16px;font-weight:600;padding-right:${inCart ? 22 : 0}px">${esc(p.name)}</div><div style="flex:1"></div>
+      <div class="tm b8" style="color:${k.color}">${kr(p.price)}</div>
+      ${inCart ? `<span class="badge" style="width:26px;height:26px;top:6px;right:6px;font-size:14px">${q}</span>` : ""}</button>`;
+  }
+  if (layout === "list") {
+    return `<button class="prow press" style="${border}" onclick="A.add(${p.id})">
+      <div class="av" style="width:38px;height:38px;background:${rgba(k.color, .2)}">${ic(k.icon, 21, k.color)}</div>
+      <div class="ts ell f1">${esc(p.name)}</div>
+      ${inCart ? `<span class="badge" style="position:static;width:28px;height:28px;font-size:14px">${q}</span>` : ""}
+      <div class="tm b8" style="color:${k.color}">${kr(p.price)}</div></button>`;
+  }
+  const lg = layout === "large";
+  return `<button class="tile press ${lg ? "lg" : ""}" style="${border}background-image:linear-gradient(180deg,${rgba(k.color, .16)},transparent)" onclick="A.add(${p.id})">
+    <div class="ic" style="background:${rgba(k.color, .2)}">${ic(k.icon, lg ? 30 : 23, k.color)}</div><div style="flex:1"></div>
+    <div class="${lg ? "tl" : "ts"} clamp2" style="line-height:1.25">${esc(p.name)}</div>
+    <div class="${lg ? "hm" : "tl"} b8" style="color:${k.color};${lg ? "" : "font-weight:800"}">${kr(p.price)}</div>
+    ${inCart ? `<span class="badge" style="width:${lg ? 40 : 34}px;height:${lg ? 40 : 34}px;top:${lg ? 18 : 14}px;right:${lg ? 18 : 14}px">${q}</span>` : ""}</button>`;
+}
+function productsHtml() {
+  const list = visibleProducts();
+  if (!list.length) return empty("Filled.LocalBar", "Ingen produkter her", "Tilføj produkter under Admin › Produkter");
+  const L = S.layout;
+  const cols = L === "large" ? "repeat(3,1fr)" : L === "compact" ? "repeat(5,1fr)" : L === "list" ? "repeat(2,1fr)" : "repeat(auto-fill,minmax(134px,1fr))";
+  const gap = L === "compact" || L === "list" ? 10 : 12;
+  let inner = "";
+  if (L === "grouped") {
+    const groups = [];
+    for (const p of list) { const g = groups.find(x => x.cat === p.cat); g ? g.items.push(p) : groups.push({cat: p.cat, items: [p]}); }
+    for (const g of groups) inner += `<div class="ghead"><span class="tm b7">${esc(catName(g.cat) || "Uden kategori")}</span><span class="pill">${g.items.length}</span></div>` + g.items.map(p => productItem(p, "tiles")).join("");
+  } else inner = list.map(p => productItem(p, L)).join("");
+  return `<div class="grid" style="grid-template-columns:${cols};gap:${gap}px">${inner}</div>`;
+}
+function cartHtml() {
+  const m = S.member != null ? memberById(S.member) : null;
+  const items = S.cart, total = cartTotal();
+  const card = m
+    ? `<div class="mcard" style="background:linear-gradient(90deg,${rgba("#C60751", .35)},var(--n2));border:1px solid ${rgba("#F0407A", .5)};padding:0 6px 0 14px">
+        ${avatar(m.name, 50, true)}<div class="f1" style="margin-left:14px"><div class="tm ell">${esc(m.name)}</div><div class="bm" style="font-weight:600;color:${balColor(m.balance)}">${balLabel(m.balance)}</div></div>
+        <button class="back" style="width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--mu)" onclick="A.selectMember(null)" title="Fjern medlem">${ic("Filled.Close", 24)}</button></div>`
+    : `<div class="mcard" style="background:var(--n2);padding:0 16px"><div class="av" style="width:48px;height:48px;border:1.5px solid var(--ol);color:var(--mu)">${ic("Filled.PersonAdd", 24)}</div>
+        <div style="margin-left:14px"><div class="ts">Hvem skal have?</div><div class="bs mu">Vælg et navn i listen til venstre</div></div></div>`;
+  const lines = items.length ? `<div class="col scroll" style="gap:6px;height:100%">${items.map(l => {
+      const p = S.products.find(x => x.id === l.id);
+      return `<div class="cline"><div class="f1"><div class="ts ell">${esc(p.name)}</div><div class="bs mu">${kr(p.price * l.qty)}</div></div>
+        <button class="step press" onclick="A.dec(${p.id})" title="Fjern én">${ic("Filled.Remove", 20)}</button>
+        <div class="tm b7" style="width:34px;text-align:center">${l.qty}</div>
+        <button class="step press" onclick="A.add(${p.id})" title="Tilføj én">${ic("Filled.Add", 20)}</button></div>`;
+    }).join("")}</div>` : empty("Filled.ShoppingBasket", "Kurven er tom", "Tryk på et produkt");
+  const can = m && items.length;
+  const label = !items.length ? "Vælg produkter" : !m ? "Vælg et medlem" : "Skriv på " + firstName(m.name);
+  return `<div class="col" style="height:100%;padding:18px">${card}
+    <div class="row" style="margin-top:16px;height:40px"><span class="tm">Kurv</span><span class="pill" style="margin-left:8px">${cartCount()}</span><div class="f1"></div>
+      ${items.length ? `<button class="txtbtn" onclick="A.clear()">${ic("Filled.DeleteSweep", 18)}Ryd</button>` : ""}</div>
+    <div class="f1" style="margin-top:6px;min-height:0">${lines}</div>
+    <div style="height:1px;background:var(--olv);margin:12px 0"></div>
+    <div class="row" style="align-items:flex-end"><span class="tm mu">I alt</span><div class="f1"></div><span class="ds b8">${kr(total)}</span></div>
+    <div style="height:14px"></div>
+    ${bigButton(label, "A.charge()", {icon: "Filled.Edit", enabled: !!can})}
+    ${m && m.balance < -0.004 ? `<div style="height:10px"></div><button class="paybtn press" onclick="A.go('qr')">${ic("Filled.QrCode2", 24)}Betal saldo · ${kr(-m.balance)}</button>` : ""}
+  </div>`;
+}
+function posHtml() {
+  const chips = [`<button class="chip press ${S.category == null ? "sel" : ""}" onclick="A.cat(null)">${ic("Filled.Apps", 19, S.category == null ? "#fff" : "var(--hi)")}Alle</button>`]
+    .concat(S.categories.map(c => { const k = matchKind(c.name) || {icon: "Filled.LocalBar", color: accentFor(c.name)}; const sel = S.category === c.id;
+      return `<button class="chip press ${sel ? "sel" : ""}" onclick="A.cat(${c.id})">${ic(k.icon, 19, sel ? "#fff" : k.color)}${esc(c.name)}</button>`; })).join("");
+  return `<div class="glow" style="position:absolute;inset:0;display:flex;flex-direction:column">
+    <div class="topbar">${brand(46)}<div style="margin-left:14px"><div class="tl b7">${esc(S.barName || "Bar")}</div>${S.clubName ? `<div class="lsm mu">${esc(S.clubName)}</div>` : ""}</div>
+      <div class="f1"></div><div class="col" id="clock" style="align-items:flex-end">${clockHtml()}</div><div style="width:20px"></div>
+      <button class="topbtn press" onclick="A.go('history')">${ic("Filled.History", 20, "var(--mu)")}Historik</button><div style="width:10px"></div>
+      <button class="topbtn press" onclick="A.go('pin')">${ic("Filled.Lock", 20, "var(--mu)")}Admin</button></div>
+    <div class="row f1" style="align-items:stretch;gap:16px;padding:0 16px 16px;min-height:0">
+      <div class="panel col" style="width:272px;padding:16px">
+        <div class="row"><span class="tm">Medlemmer</span><span class="pill" style="margin-left:8px">${S.members.length}</span></div>
+        <div class="search" style="margin-top:12px">${ic("Filled.Search", 22, "var(--mu)")}<input id="q" placeholder="Søg navn …" value="${esc(S.query)}" oninput="A.search(this.value)">
+          <button id="qx" style="display:${S.query ? "flex" : "none"};color:var(--mu)" onclick="A.search('');$('q').value=''" title="Ryd søgning">${ic("Filled.Close", 22)}</button></div>
+        <div id="mlist" class="scroll f1" style="margin-top:10px">${memberListHtml()}</div>
+      </div>
+      <div class="col f1" style="min-width:0">
+        <div class="row hscroll" style="gap:10px;flex:none;padding:2px 0">${chips}</div>
+        <div class="scroll f1" style="margin-top:14px">${productsHtml()}</div>
+      </div>
+      <div class="panel" style="width:352px">${cartHtml()}</div>
+    </div></div>${S.receipt ? receiptHtml() : ""}`;
+}
+function receiptHtml() {
+  const r = S.receipt;
+  return `<div class="scrim" onclick="A.done()"><div class="rcard" onclick="event.stopPropagation()">
+    <div class="pop" style="width:92px;height:92px;border-radius:50%;background:${rgba("#3EE0A1", .18)};margin:0 auto;display:flex;align-items:center;justify-content:center">
+      <div style="width:66px;height:66px;border-radius:50%;background:var(--mint);display:flex;align-items:center;justify-content:center">${ic("Filled.Check", 40, "#0A0E19")}</div></div>
+    <div class="tl" style="margin-top:18px">Skrevet på ${esc(r.name)}</div>
+    <div class="dm">${kr(r.total)}</div>
+    <div class="bm mu clamp2" style="margin-top:4px">${r.items.map(l => `${l.qty} × ${esc(S.products.find(p => p.id === l.id).name)}`).join("  ·  ")}</div>
+    <div class="ts" style="margin-top:10px;color:${balColor(r.newBalance)}">Ny saldo: ${kr(r.newBalance)}</div>
+    <div class="row" style="gap:12px;margin-top:24px">
+      <button class="outl f1 press" onclick="A.undo()">${ic("AutoMirrored.Undo", 24)}Fortryd</button>
+      <div class="f1">${bigButton("Næste", "A.done()", {style: "height:58px"})}</div></div>
+    <div class="prog run"></div></div></div>`;
+}
+
+// ------------------------------------------------------------------ payment (QR)
+function qrHtml() {
+  const m = memberById(S.member);
+  const amount = -m.balance;
+  const steps = ["Scan QR-koden med telefonens kamera", "Godkend beløbet i MobilePay", "Tryk “Betaling modtaget”, når pengene er kommet"];
+  return `<div class="glow" style="position:absolute;inset:0">
+    <div class="row" style="position:absolute;inset:0;justify-content:center;gap:56px">
+      <div style="width:440px;height:440px;border-radius:32px;background:#fff;display:flex;align-items:center;justify-content:center;position:relative">
+        ${S.phone ? `<canvas id="qr" width="380" height="380" style="width:380px;height:380px;image-rendering:pixelated"></canvas>
+        <div class="lsm" style="position:absolute;bottom:10px;left:16px;right:16px;text-align:center;color:#5F6062;">Besked: ${esc(paymentComment(S.barName, m.name))}</div>`
+        : `<div class="tm" style="color:#0A0E19;text-align:center;padding:32px">MobilePay-nummer mangler.<br>Sæt det under Admin › Indstillinger.</div>`}</div>
+      <div class="col" style="width:440px">
+        <div class="lsm mu" style="letter-spacing:1.2px">BETAL MED MOBILEPAY</div>
+        <div class="row" style="gap:12px;margin-top:12px">${avatar(m.name, 44, false)}<div class="tl b7">${esc(m.name)}</div></div>
+        <div class="dl" style="color:var(--rose);margin-top:8px">${kr(amount)}</div>
+        <div class="col" style="gap:12px;margin-top:22px">${steps.map((s, i) => `<div class="row" style="gap:14px;align-items:flex-start"><div class="av lsm" style="width:28px;height:28px;background:var(--n3);color:var(--hi);font-weight:700">${i + 1}</div><div class="bm">${s}</div></div>`).join("")}</div>
+        <div class="row bs mu" style="gap:8px;margin-top:18px">${ic("Filled.PhoneIphone" in window.ICONS ? "Filled.PhoneIphone" : "Filled.QrCode2", 18)}Eller send til ${esc(fmtMp(S.phone) || "nummeret under Indstillinger")}</div>
+        <div class="row" style="gap:12px;margin-top:28px"><button class="outl press" style="width:150px" onclick="A.go('pos')">Annuller</button>
+          <div class="f1">${bigButton("Betaling modtaget", "A.paid()", {icon: "Filled.CheckCircle", style: "height:58px"})}</div></div>
+      </div></div>
+    <button class="txtbtn" style="position:absolute;left:16px;top:16px;z-index:2" onclick="A.go('pos')">${ic("AutoMirrored.ArrowBack", 24)}Tilbage til baren</button></div>`;
+}
+// The same link as the app's QRCodeGenerator.mobilePayLink: digits only, whole kroner,
+// and the bar's name encoded like Java's URLEncoder (space becomes +).
+function javaUrlEncode(t) {
+  return encodeURIComponent(t).replace(/[!'()~]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase()).replace(/%20/g, "+");
+}
+// The message in MobilePay: bar, member and date, e.g. "FKNF Bar - Anna Sørensen - 12.12.2026".
+function paymentComment(bar, member, d = new Date()) {
+  const p = n => String(n).padStart(2, "0");
+  return [bar.trim(), member.trim(), `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}`].filter(Boolean).join(" - ");
+}
+function mobilePayLink(phone, amount, comment) {
+  return "mobilepay://send?phone=" + phone.replace(/\D/g, "") + "&amount=" + Math.round(amount) + "&comment=" + javaUrlEncode(comment);
+}
+function drawQr(text) {
+  const c = $("qr"); if (!c) return;
+  const m = qrMatrix(text), n = m.length + 8, s = Math.floor(380 / n), off = Math.floor((380 - n * s) / 2) + 4 * s;
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, 380, 380); g.fillStyle = "#000";
+  m.forEach((row, y) => row.forEach((dark, x) => { if (dark) g.fillRect(off + x * s, off + y * s, s, s); }));
+}
+
+// ------------------------------------------------------------------ admin
+function pinHtml() {
+  return `<div class="glow" style="position:absolute;inset:0">
+    <button class="txtbtn" style="position:absolute;left:16px;top:16px" onclick="A.go('pos')">${ic("AutoMirrored.ArrowBack", 24)}Tilbage til baren</button>
+    <div class="row" style="position:absolute;inset:0;justify-content:center;gap:96px">
+      <div class="col" style="width:320px;align-items:center">
+        <div style="width:88px;height:88px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center">${ic("Filled.Lock", 40, "#fff")}</div>
+        <div class="hl" style="margin-top:20px">Admin</div><div class="bl mu">Indtast PIN-kode</div>
+        <div id="pindots" class="row" style="gap:14px;margin-top:28px">${dots(Math.max(4, S.pinEntry.length), S.pinEntry.length)}</div>
+        <div class="ts" style="color:var(--rose);margin-top:16px;height:22px">${S.pinErr || ""}</div>
+        <div class="bs mu" style="margin-top:6px">Forhåndsvisning: PIN-koden fra opsætningen${S.pin === "1234" ? " (1234)" : ""}</div>
+      </div>${keypad("PIN", {okEnabled: S.pinEntry.length > 0})}</div></div>`;
+}
+function adminHtml() {
+  const cards = [["Medlemmer","Opret og ret medlemmer","Filled.Groups","#4FD1E8","members"],["Produkter","Sortiment, priser og kategorier","Filled.LocalBar","#FFB547","products"],
+    ["Statistik","Omsætning og topsælgere","Filled.Insights","#B48CFF","stats"],["Indstillinger","Bar-navn, MobilePay, PIN og sne","Filled.Tune","#6EE7A8","settings"]];
+  return `<div style="position:absolute;inset:0;background:var(--n0)">${appbar("Admin", "A.go('pos')")}
+    <div class="row" style="gap:20px;padding:0 40px;position:absolute;left:0;right:0;top:272px">${cards.map(([t, s, i, c, go]) =>
+      `<button class="press" style="flex:1;height:248px;border-radius:24px;padding:24px;text-align:left;display:flex;flex-direction:column;background:linear-gradient(160deg,${rgba(c, .14)},var(--n2) 70%);border:1px solid var(--olv)" onclick="A.admin('${go}')">
+        <div class="av" style="width:52px;height:52px;background:${rgba(c, .2)}">${ic(i, 26, c)}</div><div class="f1"></div>
+        <div class="tl b7">${t}</div><div class="bs mu">${s}</div><div style="margin-top:10px">${ic("AutoMirrored.ArrowForward", 22, c)}</div></button>`).join("")}</div>
+    <div class="bm mu" style="position:absolute;left:40px;top:566px">Bar POS  ·  version 2.0  ·  forhåndsvisning på pc</div></div>`;
+}
+function settingsHtml() {
+  const card = (title, sub, body) => `<div class="card"><div class="tl b7" style="font-size:22px">${title}</div>${sub ? `<div class="bs mu" style="margin-top:4px">${sub}</div>` : ""}<div style="margin-top:14px">${body}</div></div>`;
+  const toggle = (t, s, on, act) => `<div class="row" style="padding:8px 0;gap:12px"><div class="f1"><div class="tm">${t}</div><div class="bs mu">${s}</div></div>${switchHtml(on, act)}</div>`;
+  return `<div style="position:absolute;inset:0;background:var(--n0);display:flex;flex-direction:column">${appbar("Indstillinger", "A.go('admin')")}
+    <div class="row f1" style="align-items:flex-start;gap:24px;padding:24px;min-height:0">
+      <div class="col scroll f1" style="gap:20px;height:100%">
+        ${card("Logo", "Vælg et af de 20 logoer, eller upload klubbens eget billede. Det skifter med det samme.", logoPicker(7, 58, 10))}
+        ${card("Bar-navn", "Navnet vises i app-headeren og som kommentar i MobilePay", `<div class="row" style="gap:8px"><input id="sname" class="field" value="${esc(S.barName)}"><button class="btn" onclick="A.saveName()">Gem</button></div>`)}
+        ${card("Klubnavn", "Står under barens navn øverst i appen. Lad feltet stå tomt for at skjule det.", `<div class="row" style="gap:8px"><input id="sclub" class="field" maxlength="50" placeholder="Klubnavn" value="${esc(S.clubName)}"><button class="btn" onclick="A.saveClub()">Gem</button></div>`)}
+        ${card("MobilePay", "Nummeret medlemmerne betaler til, når de scanner QR-koden. Et MobilePay-nummer har 5 cifre, et telefonnummer 8.", `${mpToggle(S.mpLen, "A.setMpLen")}<div class="row" style="gap:8px;margin-top:12px"><input id="sphone" class="field" inputmode="numeric" maxlength="${S.mpLen}" placeholder="${S.mpLen === 8 ? "Telefonnummer (8 cifre)" : "MobilePay-nummer (5 cifre)"}" value="${esc(S.phone.replace(/\D/g, "").slice(0, S.mpLen))}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,${S.mpLen})"><button class="btn" onclick="A.savePhone()">Gem</button></div>`)}
+      </div>
+      <div class="col scroll f1" style="gap:20px;height:100%">
+        ${card("Visning af varer", "Sådan står varerne i baren. Det skifter med det samme.", layoutPicker())}
+        ${card("Tablet", "", toggle("Sne i december", "Let sne falder over skærmen hele december", S.snow, "A.toggle('snow')") + toggle("Hold skærmen tændt", "Skærmen slukker ikke, mens appen er åben", S.keepOn, "A.toggle('keepOn')"))}
+        ${card("Skift PIN-kode", "", `<div class="col" style="gap:12px"><input id="p0" class="field" type="password" inputmode="numeric" placeholder="Nuværende PIN"><input id="p1" class="field" type="password" inputmode="numeric" placeholder="Ny PIN (min. 4 cifre)"><input id="p2" class="field" type="password" inputmode="numeric" placeholder="Bekræft ny PIN"><button class="btn" style="height:48px" onclick="A.changePin()">Skift PIN-kode</button></div>`)}
+        ${card("Kun i forhåndsvisningen", "Findes ikke i appen. Bruges til at prøve opsætningen igen.", `<div class="row" style="gap:10px"><button class="btn" onclick="A.rerunSetup()">Kør opsætningsguiden igen</button><button class="btn" style="background:var(--n4)" onclick="A.reset()">Nulstil alt</button></div>`)}
+      </div></div></div>`;
+}
+function historyHtml() {
+  const list = S.history.slice().reverse();
+  const sel = list.find(h => h.id === S.histSel) || list[0];
+  const t = d => d.toLocaleDateString("da-DK") + " " + d.toLocaleTimeString("da-DK", {hour: "2-digit", minute: "2-digit"});
+  return `<div style="position:absolute;inset:0;background:var(--n0);display:flex;flex-direction:column">${appbar("Købshistorik", "A.go('pos')")}
+    <div class="row f1" style="align-items:stretch;gap:24px;padding:24px;min-height:0">
+      <div class="col scroll f1" style="gap:8px">${list.length ? list.map(h => `<button class="row press" style="gap:12px;padding:14px 16px;border-radius:14px;text-align:left;background:${sel && h.id === sel.id ? "var(--pc)" : "var(--n2)"};border:1px solid ${sel && h.id === sel.id ? "var(--crb)" : "var(--olv)"}" onclick="A.hist(${h.id})">
+          <div class="f1"><div class="ts">${esc(h.name)}</div><div class="bs mu">${t(h.when)}</div></div>
+          <span class="pill" style="background:${h.kind === "Betaling" ? rgba("#3EE0A1", .15) : rgba("#FF6B81", .15)};color:${h.kind === "Betaling" ? "var(--mint)" : "var(--rose)"}">${h.kind}</span>
+          <div class="ts" style="width:90px;text-align:right">${kr(h.total)}</div></button>`).join("")
+        : empty("Filled.History", "Ingen køb endnu", "Skriv noget på et medlem i baren, så står det her")}</div>
+      <div class="card col" style="width:380px">${sel ? `<div class="tl b7">Detaljer</div>
+        <div style="margin-top:12px;padding:14px;border-radius:12px;background:var(--n3)"><div class="tm">${esc(sel.name)}</div><div class="bs mu">${t(sel.when)}</div><div class="bs" style="color:${sel.kind === "Betaling" ? "var(--mint)" : "var(--rose)"}">${sel.kind}</div></div>
+        <div class="ts" style="margin-top:16px">Produkter:</div>${sel.items.length ? sel.items.map(l => { const p = S.products.find(x => x.id === l.id); return `<div class="row bm" style="margin-top:6px"><span class="f1">${l.qty}x ${esc(p.name)}</span>${kr(l.qty * p.price)}</div>`; }).join("") : `<div class="bm mu">Indbetaling via MobilePay</div>`}
+        <div style="height:1px;background:var(--olv);margin:14px 0"></div><div class="row ts"><span class="f1">Total</span>${kr(sel.total)}</div>` : `<div class="tl b7">Detaljer</div><div class="bm mu" style="margin-top:8px">Vælg et køb</div>`}</div>
+    </div></div>`;
+}
+
+// ------------------------------------------------------------------ setup guide
+const STEPS = [["Barens navn","Står øverst i appen","Outlined.LocalBar"],["Logo","20 at vælge mellem, eller eget","Outlined.Palette"],
+  ["MobilePay","Nummeret der betales til","Outlined.QrCode2"],["Admin-PIN","Låser Admin op","Outlined.Lock"],["Klar","Tjek og start baren","Outlined.Celebration"]];
+function setupHtml() {
+  const u = S.su, st = u.step;
+  const stepRows = STEPS.map(([t, h, i], n) => {
+    const done = n < st, cur = n === st;
+    const num = done ? `<div class="snum" style="background:var(--mint)">${ic("Filled.Check", 22, "#06281B")}</div>`
+      : cur ? `<div class="snum" style="background:var(--grad);color:#fff">${n + 1}</div>` : `<div class="snum" style="border:2px solid var(--ol);color:var(--mu)">${n + 1}</div>`;
+    return `<button class="srow ${cur ? "cur" : ""}" ${done ? `onclick="SU.go(${n})"` : ""} style="cursor:${done ? "pointer" : "default"}">${num}
+      <div class="f1"><div class="tm" style="color:${cur || done ? "var(--hi)" : "var(--mu)"}">${t}</div><div class="bs mu">${h}</div></div>${ic(i, 24, cur ? "var(--crb)" : "rgba(163,172,198,.5)")}</button>`;
+  }).join(`<div style="height:6px"></div>`);
+  const header = (t, s) => `<div class="hm">${t}</div><div class="bl mu" style="margin-top:8px;max-width:560px">${s}</div>`;
+  // Step 1 comes before the logo is chosen, so its preview only has an empty place for it.
+  const logoSlot = st === 0
+    ? `<div style="width:48px;height:48px;border-radius:14.4px;border:1.5px dashed var(--ol);display:flex;align-items:center;justify-content:center;flex:none" title="Logo vælges i næste trin">${ic("Outlined.Palette", 22, "var(--mu)")}</div>`
+    : brand(48);
+  const preview = `<div class="row" style="display:inline-flex;gap:16px;padding:14px 20px;border-radius:22px;background:var(--n3);min-width:360px">${logoSlot}<div><div class="tl b7" id="pvname">${esc(S.barName || "Barens navn")}</div><div class="bs mu" id="pvclub"${S.clubName.trim() ? "" : ' style="display:none"'}>${esc(S.clubName.trim())}</div></div></div>`;
+  let body = "", bottom = "";
+  const phoneOk = u.phone.length === u.mpLen, pinOk = !!u.pin, isPhone = u.mpLen === 8;
+  if (st === 0) {
+    body = header("Hvad skal baren hedde?", "Navnet står øverst i appen og som besked i MobilePay, når et medlem betaler sin saldo. Klubbens navn står under, hvis I vil have det med.") +
+      `<div class="row sufield" style="margin-top:28px;max-width:560px;height:72px;border-radius:18px;padding:0 16px;gap:14px">${ic("Outlined.LocalBar", 24, "var(--mu)")}
+        <input id="suname" maxlength="30" value="${esc(S.barName)}" placeholder="Barens navn" style="flex:1;background:none;border:0;outline:0;font-size:22px;font-weight:700;caret-color:var(--crb)" oninput="SU.name(this.value)" onkeydown="if(event.key==='Enter')$('suclub').focus()"></div>
+      <div class="row sufield" style="margin-top:14px;max-width:560px;height:64px;border-radius:18px;padding:0 16px;gap:14px">${ic("Filled.Groups", 24, "var(--mu)")}
+        <input id="suclub" maxlength="50" value="${esc(S.clubName)}" placeholder="Klubbens navn (kan udelades)" style="flex:1;min-width:0;background:none;border:0;outline:0;font-size:20px;font-weight:600;caret-color:var(--crb)" oninput="SU.club(this.value)" onkeydown="if(event.key==='Enter')SU.next()"></div>
+      <div class="ll mu" style="margin-top:32px">Sådan ser det ud</div><div style="margin-top:12px">${preview}</div>
+      <div class="bs mu" style="margin-top:10px">Logo vælger du i næste trin</div>`;
+    bottom = bigButton("Næste", "SU.next()", {enabled: !!S.barName.trim(), style: "width:300px"});
+  } else if (st === 1) {
+    body = header("Vælg et logo", "Logoet står øverst i appen. Vælg et af de 20, eller upload klubbens eget billede.") +
+      `<div style="margin-top:24px">${logoPicker(7, 70, 14)}</div><div style="margin-top:20px">${preview}</div>`;
+    bottom = bigButton("Næste", "SU.next()", {style: "width:300px"});
+  } else if (st === 2) {
+    body = `<div class="row" style="align-items:flex-start;gap:32px"><div class="f1">${header("MobilePay-nummer", "Det nummer, medlemmerne betaler deres saldo til, når de scanner QR-koden på tabletten. Et MobilePay-nummer har 5 cifre, et telefonnummer 8.")}
+      <div style="margin-top:24px">${mpToggle(u.mpLen, "SU.mp")}</div>
+      <div class="row" style="margin-top:18px;display:inline-flex;min-width:380px;height:84px;border-radius:20px;background:var(--n3);border:2px solid ${phoneOk ? "var(--mint)" : "var(--crb)"};padding:0 24px;gap:14px">${ic("Outlined.QrCode2", 24, "var(--mu)")}${isPhone ? `<span class="hs mu">+45</span>` : ""}
+        <span class="hm" style="font-weight:600;color:${u.phone ? "var(--hi)" : "rgba(163,172,198,.5)"}">${u.phone ? (isPhone ? fmtPhone(u.phone) : u.phone) : (isPhone ? "__ __ __ __" : "_ _ _ _ _")}</span></div>
+      <div class="ts" style="margin-top:14px;color:${phoneOk ? "var(--mint)" : "var(--mu)"}">${phoneOk ? "Nummeret er klar" : u.phone.length + " af " + u.mpLen + " cifre"}</div>
+      <div class="bm mu" style="margin-top:24px;max-width:420px">Kender du ikke nummeret endnu? Tryk Spring over, og sæt det senere under Admin › Indstillinger.</div></div>
+      ${keypad("SUP", {size: 80, gap: 14, okEnabled: phoneOk})}</div>`;
+    bottom = (phoneOk ? "" : `<button class="txtbtn" onclick="SU.go(3)">Spring over</button><div style="width:16px"></div>`) + bigButton("Næste", "SU.go(3)", {enabled: phoneOk, style: "width:300px"});
+  } else if (st === 3) {
+    const label = pinOk ? "PIN-koden er valgt" : u.pinFirst ? "Tast koden igen for at bekræfte" : "Tast en ny kode, og tryk på fluebenet";
+    body = `<div class="row" style="align-items:flex-start;gap:32px"><div class="f1">${header("Vælg en admin-PIN", "Koden låser Admin op, hvor medlemmer, priser og indstillinger rettes. 4 til 8 cifre.")}
+      <div class="tm" style="margin-top:32px;color:${pinOk ? "var(--mint)" : "var(--hi)"}">${label}</div>
+      <div id="sudots" class="row" style="gap:14px;margin-top:18px">${pinOk ? dots(4, 4, "done", 22) : dots(Math.max(4, u.pinDraft.length), u.pinDraft.length, "on", 22)}</div>
+      <div class="ts" style="color:var(--rose);margin-top:16px;min-height:22px">${u.err || ""}</div>
+      ${pinOk ? `<button class="txtbtn" style="color:var(--crb)" onclick="SU.pinAgain()">Vælg en anden kode</button>` : `<div class="bm mu" style="margin-top:8px;max-width:420px">Skriv koden ned et sikkert sted. Den skal bruges, hver gang Admin åbnes.</div>`}</div>
+      ${keypad("SUK", {size: 80, gap: 14, okEnabled: !pinOk && u.pinDraft.length > 0})}</div>`;
+    bottom = bigButton("Næste", "SU.go(4)", {enabled: pinOk, style: "width:300px"});
+  } else {
+    const sum = (i, l, v, c = "var(--hi)") => `<div class="row" style="gap:14px">${i}<div><div class="bs mu">${l}</div><div class="tm" style="color:${c}">${v}</div></div></div>`;
+    const tog = (i, t, s, on, act) => `<div class="row" style="gap:14px;padding:8px 0">${ic(i, 22, "var(--mu)")}<div class="f1"><div class="tm">${t}</div><div class="bs mu">${s}</div></div>${switchHtml(on, act)}</div>`;
+    body = header("Så er baren klar", "Tjek det hele. Bagefter opretter du medlemmer og produkter under Admin.") +
+      `<div class="row" style="align-items:flex-start;gap:24px;margin-top:28px">
+        <div class="col f1" style="gap:16px;padding:18px 24px;border-radius:22px;background:var(--n3)">
+          ${sum(ic("Outlined.LocalBar", 22, "var(--mu)"), "Barens navn", esc(S.barName.trim()))}${sum(ic("Filled.Groups", 22, "var(--mu)"), "Klub", S.clubName.trim() ? esc(S.clubName.trim()) : "Ikke sat", S.clubName.trim() ? "var(--hi)" : "var(--gold)")}${sum(brand(22), "Logo", esc(logoName()))}
+          ${sum(ic("Outlined.QrCode2", 22, "var(--mu)"), "MobilePay", phoneOk ? fmtMp(u.phone) : "Ikke sat endnu", phoneOk ? "var(--hi)" : "var(--gold)")}
+          ${sum(ic("Outlined.Lock", 22, "var(--mu)"), "Admin-PIN", "•".repeat(u.pin.length) + "  (" + u.pin.length + " cifre)")}</div>
+        <div class="f1" style="padding:10px 24px;border-radius:22px;background:var(--n3)">
+          ${tog("Outlined.AcUnit", "Sne i december", "Let sne over skærmen hele december", S.snow, "A.toggle('snow')")}
+          ${tog("Outlined.LightMode", "Hold skærmen tændt", "Tabletten går ikke i dvale, mens baren er åben", S.keepOn, "A.toggle('keepOn')")}</div></div>`;
+    bottom = `<button class="outl press" style="height:66px;border-radius:20px;border:2px solid var(--ol);padding:0 32px;font-size:17px;font-weight:700" onclick="SU.finish(false)">Åbn baren</button><div style="width:16px"></div>` +
+      bigButton("Opret medlemmer og produkter", "SU.finish(true)", {style: "width:380px"});
+  }
+  return `<div class="glow row" style="position:absolute;inset:0;align-items:stretch">
+    <div class="col scroll" style="width:380px;padding:48px 28px 32px 48px"><div class="hl">Velkommen</div>
+      <div class="bl mu" style="margin-top:6px">Lad os gøre tabletten klar til baren.</div><div style="height:28px"></div>${stepRows}
+      <div class="bs mu" style="margin-top:20px">Alt kan ændres senere under Admin › Indstillinger.</div></div>
+    <div class="col f1" style="margin:32px 32px 32px 0;border-radius:32px;background:var(--n2);border:1px solid var(--olv);padding:36px 48px">
+      <div class="ll" style="color:var(--crb)">Trin ${st + 1} af 5</div><div class="scroll f1" style="margin-top:8px">${body}</div>
+      <div class="row" style="margin-top:20px">${st > 0 ? `<button class="txtbtn" onclick="SU.go(${st - 1})">${ic("AutoMirrored.ArrowBack", 24)}Tilbage</button>` : ""}<div class="f1"></div>${bottom}</div>
+    </div></div>`;
+}
+
+// ------------------------------------------------------------------ actions
+let receiptTimer = null;
+const A = {
+  go(screen) {
+    if (screen === "settings") S.mpLen = mpLenOf(S.phone);
+    if (screen === "qr" && S.member == null) return;
+    if (screen === "pin") { S.pinEntry = ""; S.pinErr = null; }
+    if (screen === "history") S.histSel = null;
+    S.screen = screen; render();
+  },
+  search(v) { S.query = v; $("mlist").innerHTML = memberListHtml(); $("qx").style.display = v ? "flex" : "none"; },
+  selectMember(id) { S.member = id == null || id === S.member ? null : id; render(); },
+  cat(id) { S.category = id; render(); },
+  add(id) { const l = S.cart.find(x => x.id === id); l ? l.qty++ : S.cart.push({id, qty: 1}); render(); },
+  dec(id) { const l = S.cart.find(x => x.id === id); if (!l) return; if (--l.qty <= 0) S.cart = S.cart.filter(x => x !== l); render(); },
+  clear() { S.cart = []; render(); },
+  charge() {
+    const m = memberById(S.member); if (!m || !S.cart.length) return;
+    const total = cartTotal(), items = S.cart.map(l => ({...l}));
+    m.balance -= total;
+    const h = {id: Date.now(), name: m.name, memberId: m.id, when: new Date(), total, items, kind: "Køb"};
+    S.history.push(h);
+    S.receipt = {name: m.name, memberId: m.id, total, items, newBalance: m.balance, histId: h.id};
+    S.cart = []; render();
+    clearTimeout(receiptTimer); receiptTimer = setTimeout(A.done, 6000);
+  },
+  undo() {
+    const r = S.receipt; if (!r) return; clearTimeout(receiptTimer);
+    memberById(r.memberId).balance += r.total;
+    S.history = S.history.filter(h => h.id !== r.histId);
+    S.cart = r.items.map(l => ({...l})); S.member = r.memberId; S.receipt = null; render();
+  },
+  done() { if (!S.receipt) return; clearTimeout(receiptTimer); S.receipt = null; S.member = null; render(); },
+  paid() {
+    const m = memberById(S.member);
+    S.history.push({id: Date.now(), name: m.name, memberId: m.id, when: new Date(), total: -m.balance, items: [], kind: "Betaling"});
+    m.balance = 0; toast(`Betaling registreret. ${firstName(m.name)} står nu i 0 kr.`); A.go("pos");
+  },
+  admin(page) { if (page === "settings") A.go("settings"); else toast("Den side findes i appen på tabletten. Forhåndsvisningen viser baren, opsætningen og Indstillinger."); },
+  hist(id) { S.histSel = id; render(); },
+  setLogo(id) { S.logo = id; save(); render(); },
+  setLayout(id) { S.layout = id; save(); render(); },
+  toggle(key) { S[key] = !S[key]; save(); render(); },
+  upload() {
+    const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+    inp.onchange = () => {
+      const f = inp.files[0]; if (!f) return;
+      const img = new Image();
+      img.onload = () => {
+        const side = Math.min(img.width, img.height), c = document.createElement("canvas"); c.width = c.height = 512;
+        c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 512, 512);
+        S.customLogo = c.toDataURL("image/png"); S.logo = "custom"; save(); render(); URL.revokeObjectURL(img.src);
+      };
+      img.onerror = () => toast("Billedet kunne ikke bruges. Prøv et andet.");
+      img.src = URL.createObjectURL(f);
+    };
+    inp.click();
+  },
+  saveClub() { S.clubName = $("sclub").value.trim(); save(); toast("Indstillinger gemt!"); },
+  saveName() { const v = $("sname").value.trim(); if (!v) return; S.barName = v; save(); toast("Indstillinger gemt!"); },
+  setMpLen(n) { S.mpLen = n; render(); },
+  savePhone() {
+    const v = $("sphone").value.replace(/\D/g, "");
+    if (v.length !== S.mpLen) return toast(`Nummeret skal have ${S.mpLen} cifre`);
+    S.phone = v; save(); toast("Indstillinger gemt!");
+  },
+  changePin() {
+    const [a, b, c] = ["p0", "p1", "p2"].map(id => $(id).value);
+    if (a !== S.pin) return toast("Forkert nuværende PIN");
+    if (b.length < 4) return toast("PIN skal være mindst 4 cifre");
+    if (b !== c) return toast("De to PIN-koder matcher ikke");
+    S.pin = b; save(); render(); toast("PIN-kode skiftet");
+  },
+  rerunSetup() { S.setupDone = false; S.su = {step: 0, phone: S.phone, mpLen: mpLenOf(S.phone), pinDraft: "", pinFirst: null, pin: "", err: null}; save(); A.go("setup"); },
+  reset() { try { localStorage.removeItem(STORE); } catch (e) {} location.reload(); },
+};
+const PIN = {
+  digit(d) {
+    if (S.pinEntry.length >= 8) return; S.pinEntry += d; S.pinErr = null;
+    if (S.pinEntry === S.pin) { S.screen = "admin"; }
+    render();
+  },
+  back() { S.pinEntry = S.pinEntry.slice(0, -1); S.pinErr = null; render(); },
+  ok() { if (S.pinEntry === S.pin) { S.screen = "admin"; render(); return; } S.pinEntry = ""; S.pinErr = "Forkert PIN-kode"; render(); shake("pindots"); },
+};
+const SU = {
+  go(n) { S.su.step = n; if (n === 3 && !S.su.pin) { S.su.pinDraft = ""; S.su.pinFirst = null; } S.su.err = null; render(); },
+  next() { if (S.su.step === 0 && !S.barName.trim()) return; SU.go(S.su.step + 1); },
+  club(v) { S.clubName = v; const c = $("pvclub"); if (c) { c.textContent = v.trim(); c.style.display = v.trim() ? "" : "none"; } },
+  name(v) { S.barName = v; const p = $("pvname"); if (p) p.textContent = v || "Barens navn"; const nb = document.querySelector("#screen .big"); if (nb) { nb.disabled = !v.trim(); nb.onclick = v.trim() ? () => SU.next() : null; } },
+  mp(n) { S.su.mpLen = n; S.su.phone = S.su.phone.slice(0, n); render(); },
+  pinAgain() { Object.assign(S.su, {pin: "", pinDraft: "", pinFirst: null, err: null}); render(); },
+  finish(openAdmin) {
+    S.phone = S.su.phone.length === S.su.mpLen ? S.su.phone : S.phone; S.pin = S.su.pin; S.barName = S.barName.trim(); S.clubName = S.clubName.trim(); S.setupDone = true; save();
+    S.screen = openAdmin ? "admin" : "pos"; render();
+    if (openAdmin) toast("Her opretter klubben medlemmer og produkter. I forhåndsvisningen er der demo-data i baren.");
+  },
+};
+const SUP = {
+  digit(d) { if (S.su.phone.length < S.su.mpLen) S.su.phone += d; render(); },
+  back() { S.su.phone = S.su.phone.slice(0, -1); render(); },
+  ok() { if (S.su.phone.length === S.su.mpLen) SU.go(3); },
+};
+const SUK = {
+  digit(d) { const u = S.su; if (u.pin || u.pinDraft.length >= 8) return; u.pinDraft += d; u.err = null; render(); },
+  back() { S.su.pinDraft = S.su.pinDraft.slice(0, -1); S.su.err = null; render(); },
+  ok() {
+    const u = S.su, reject = msg => { u.err = msg; u.pinDraft = ""; render(); shake("sudots"); };
+    if (u.pinFirst == null) {
+      if (u.pinDraft.length < 4) return reject("Koden skal være mindst 4 cifre");
+      if (u.pinDraft === "1234") return reject("1234 er standardkoden. Vælg en anden.");
+      u.pinFirst = u.pinDraft; u.pinDraft = ""; u.err = null; render();
+    } else if (u.pinDraft === u.pinFirst) { u.pin = u.pinFirst; u.pinFirst = null; u.pinDraft = ""; u.err = null; render(); }
+    else { u.pinFirst = null; reject("Koderne var ikke ens. Start forfra."); }
+  },
+};
+function shake(id) { const e = $(id); if (!e) return; e.classList.remove("shake"); void e.offsetWidth; e.classList.add("shake"); }
+
+// ------------------------------------------------------------------ render
+function render() {
+  const keepScroll = [...document.querySelectorAll("#screen .scroll")].map(e => e.scrollTop);
+  const html = {setup: setupHtml, pos: posHtml, qr: qrHtml, pin: pinHtml, admin: adminHtml, settings: settingsHtml, history: historyHtml}[S.screen]();
+  const same = render.last === S.screen;
+  $("screen").innerHTML = html;
+  if (same) document.querySelectorAll("#screen .scroll").forEach((e, i) => { if (keepScroll[i] != null) e.scrollTop = keepScroll[i]; });
+  render.last = S.screen;
+  if (S.screen === "qr" && S.phone) drawQr(mobilePayLink(S.phone, -memberById(S.member).balance, paymentComment(S.barName, memberById(S.member).name)));
+}
+// Keyboard on a pc: digits on the PIN pads, Escape goes back.
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  const pad = S.screen === "pin" ? PIN : S.screen === "setup" && S.su.step === 2 ? SUP : S.screen === "setup" && S.su.step === 3 ? SUK : null;
+  if (pad && /^[0-9]$/.test(e.key)) pad.digit(e.key);
+  else if (pad && e.key === "Backspace") pad.back();
+  else if (pad && e.key === "Enter") pad.ok();
+  else if (e.key === "Escape" && S.receipt) A.done();
+});
+
+// ------------------------------------------------------------------ fit to window
+function fit() {
+  const s = Math.min(innerWidth / 1280, innerHeight / 800);
+  $("stage").style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener("resize", fit); fit();
+
+// ------------------------------------------------------------------ December snow (same maths as the app)
+(function snow() {
+  const c = $("snow"), g = c.getContext("2d"); g.scale(2, 2);
+  let a = 2026; const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const flakes = Array.from({length: 80}, () => { const depth = rnd();
+    return {x0: rnd(), y0: rnd(), r: 1.2 + depth * 2.6, speed: .025 + depth * .05 + rnd() * .01, sway: .004 + rnd() * .01, hz: .12 + rnd() * .25, ph: rnd() * Math.PI * 2, al: .3 + depth * .55}; });
+  const t0 = performance.now();
+  function frame(now) {
+    g.clearRect(0, 0, 1280, 800);
+    if (S.snow && new Date().getMonth() === 11 && S.screen !== "qr") {
+      const t = (now - t0) / 1000;
+      for (const f of flakes) {
+        const y = (((f.y0 + f.speed * t) % 1.1) - .05) * 800;
+        const x = ((((f.x0 + .01 * t + f.sway * Math.sin(2 * Math.PI * f.hz * t + f.ph)) % 1) + 1) % 1) * 1280;
+        for (const [k, m] of [[2.6, .07], [1.7, .16], [1, 1]]) { g.beginPath(); g.arc(x, y, f.r * k, 0, Math.PI * 2); g.fillStyle = `rgba(255,255,255,${f.al * m})`; g.fill(); }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+setInterval(() => { const c = $("clock"); if (c) c.innerHTML = clockHtml(); }, 5000);
+render();
+</script>
+</body>
+</html>

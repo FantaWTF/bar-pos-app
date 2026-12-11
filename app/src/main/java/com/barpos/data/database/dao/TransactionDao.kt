@@ -23,11 +23,18 @@ interface TransactionDao {
     suspend fun insertTransactionWithItems(
         transaction: Transaction,
         items: List<TransactionItem>
-    ) {
+    ): Long {
         val transactionId = insertTransaction(transaction)
         val itemsWithId = items.map { it.copy(transactionId = transactionId) }
         insertTransactionItems(itemsWithId)
+        return transactionId
     }
+
+    @Query("DELETE FROM transaction_items WHERE transactionId = :transactionId")
+    suspend fun deleteTransactionItems(transactionId: Long)
+
+    @Query("DELETE FROM transactions WHERE id = :transactionId")
+    suspend fun deleteTransaction(transactionId: Long)
 
     @Query("SELECT * FROM transactions ORDER BY createdAt DESC")
     fun getAllTransactions(): Flow<List<Transaction>>

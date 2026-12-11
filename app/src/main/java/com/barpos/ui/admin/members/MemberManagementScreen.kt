@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.barpos.BarApplication
+import com.barpos.ui.theme.fknfTopBarColors
 import com.barpos.data.database.entity.Member
 import com.barpos.ui.theme.NegativeRed
 import com.barpos.ui.theme.PositiveGreen
@@ -42,11 +43,7 @@ fun MemberManagementScreen(
                         Icon(Icons.Default.ArrowBack, contentDescription = "Tilbage")
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
+                colors = fknfTopBarColors()
             )
         },
         floatingActionButton = {

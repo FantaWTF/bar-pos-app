@@ -19,8 +19,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.barpos.BarApplication
-import com.barpos.ui.theme.BarGreen
-import com.barpos.ui.theme.BarGreenLight
+import com.barpos.ui.theme.fknfTopBarColors
+import com.barpos.ui.theme.CrimsonGradient
 import com.barpos.util.DateUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,11 +43,7 @@ fun StatsScreen(
                         Icon(Icons.Default.ArrowBack, contentDescription = "Tilbage")
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
+                colors = fknfTopBarColors()
             )
         }
     ) { paddingValues ->
@@ -325,7 +321,7 @@ private fun SimpleBarChart(
                         .fillMaxWidth(0.7f)
                         .fillMaxHeight((value / maxValue).toFloat().coerceIn(0.02f, 1f))
                         .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                        .background(BarGreen)
+                        .background(CrimsonGradient)
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(

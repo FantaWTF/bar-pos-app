@@ -1,24 +1,34 @@
 package com.barpos.ui.admin.login
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.barpos.BarApplication
+import com.barpos.ui.common.NumberKeypad
+import com.barpos.ui.theme.CrimsonGradient
+import com.barpos.ui.theme.FknfCrimsonBright
+import com.barpos.ui.theme.Rose
+import com.barpos.ui.theme.SkyGlow
+import com.barpos.ui.theme.TextMuted
 import kotlinx.coroutines.launch
+
+private const val MAX_PIN = 8
 
 @Composable
 fun AdminLoginScreen(
@@ -27,120 +37,112 @@ fun AdminLoginScreen(
     onCancel: () -> Unit
 ) {
     var pin by remember { mutableStateOf("") }
-    var showPin by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var storedPin by remember { mutableStateOf<String?>(null) }
+    val shake = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
+
+    LaunchedEffect(Unit) {
+        storedPin = application.settingsRepository.getSettingsSync()?.adminPin
+    }
+
+    fun reject() {
+        haptics.performHapticFeedback(HapticFeedbackType.Reject)
+        errorMessage = "Forkert PIN-kode"
+        pin = ""
+        scope.launch {
+            shake.animateTo(0f, keyframes {
+                durationMillis = 380
+                -18f at 50; 16f at 110; -12f at 170; 8f at 230; -4f at 290; 0f at 380
+            })
+        }
+    }
+
+    fun submit() {
+        scope.launch {
+            val current = storedPin ?: application.settingsRepository.getSettingsSync()?.adminPin
+            if (current != null && pin == current) onLoginSuccess() else reject()
+        }
+    }
+
+    fun press(digit: Char) {
+        if (pin.length >= MAX_PIN) return
+        errorMessage = null
+        pin += digit
+        // Unlock as soon as the code is right, no need to press OK.
+        if (storedPin != null && pin == storedPin) onLoginSuccess()
+    }
 
     Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+        Modifier
+            .fillMaxSize()
+            .background(SkyGlow)
     ) {
-        Card(
+        TextButton(
+            onClick = onCancel,
             modifier = Modifier
-                .widthIn(max = 400.dp)
-                .padding(32.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                .padding(16.dp)
+                .align(Alignment.TopStart)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Icon(
-                    Icons.Default.Lock,
-                    contentDescription = null,
-                    modifier = Modifier.size(64.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = TextMuted)
+            Spacer(Modifier.width(8.dp))
+            Text("Tilbage til baren", color = TextMuted, style = MaterialTheme.typography.labelLarge)
+        }
 
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    "Admin Login",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    "Indtast PIN-kode",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                OutlinedTextField(
-                    value = pin,
-                    onValueChange = {
-                        pin = it
-                        errorMessage = null
-                    },
-                    label = { Text("PIN-kode") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    visualTransformation = if (showPin) VisualTransformation.None
-                    else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.NumberPassword,
-                        imeAction = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = {
-                            scope.launch {
-                                val settings = application.settingsRepository.getSettingsSync()
-                                if (settings != null && pin == settings.adminPin) {
-                                    onLoginSuccess()
-                                } else {
-                                    errorMessage = "Forkert PIN-kode"
-                                }
-                            }
-                        }
-                    ),
-                    trailingIcon = {
-                        IconButton(onClick = { showPin = !showPin }) {
-                            Icon(
-                                if (showPin) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                contentDescription = if (showPin) "Skjul" else "Vis"
-                            )
-                        }
-                    },
-                    isError = errorMessage != null,
-                    supportingText = errorMessage?.let { { Text(it) } }
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+        Row(
+            Modifier.align(Alignment.Center),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(96.dp)
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(320.dp)) {
+                Box(
+                    Modifier
+                        .size(88.dp)
+                        .clip(CircleShape)
+                        .background(CrimsonGradient),
+                    contentAlignment = Alignment.Center
                 ) {
-                    OutlinedButton(
-                        onClick = onCancel,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text("Annuller")
-                    }
-                    Button(
-                        onClick = {
-                            scope.launch {
-                                val settings = application.settingsRepository.getSettingsSync()
-                                if (settings != null && pin == settings.adminPin) {
-                                    onLoginSuccess()
-                                } else {
-                                    errorMessage = "Forkert PIN-kode"
-                                }
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                        enabled = pin.isNotBlank()
-                    ) {
-                        Text("Log ind")
+                    Icon(Icons.Default.Lock, contentDescription = null, tint = Color.White, modifier = Modifier.size(40.dp))
+                }
+                Spacer(Modifier.height(20.dp))
+                Text("Admin", style = MaterialTheme.typography.headlineLarge)
+                Text("Indtast PIN-kode", style = MaterialTheme.typography.bodyLarge, color = TextMuted)
+                Spacer(Modifier.height(28.dp))
+                Row(
+                    Modifier.offset { IntOffset(shake.value.dp.roundToPx(), 0) },
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    val dots = maxOf(4, pin.length)
+                    repeat(dots) { i ->
+                        val filled = i < pin.length
+                        Box(
+                            Modifier
+                                .size(20.dp)
+                                .clip(CircleShape)
+                                .background(if (filled) FknfCrimsonBright else Color.Transparent)
+                                .border(2.dp, if (filled) FknfCrimsonBright else MaterialTheme.colorScheme.outline, CircleShape)
+                        )
                     }
                 }
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    errorMessage ?: " ",
+                    color = Rose,
+                    style = MaterialTheme.typography.titleSmall
+                )
             }
+
+            NumberKeypad(
+                onDigit = { press(it) },
+                onBackspace = {
+                    pin = pin.dropLast(1)
+                    errorMessage = null
+                },
+                onOk = { submit() },
+                okEnabled = pin.isNotEmpty(),
+                okDescription = "Log ind"
+            )
         }
     }
 }
